@@ -1,0 +1,15 @@
+{
+  "name": "peoplecore",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/web", "apps/api"],
+  "scripts": {
+    "dev": "concurrently -k \"npm run dev --workspace @peoplecore/api\" \"npm run dev --workspace @peoplecore/web\"",
+    "build": "npm run build --workspace @peoplecore/api && npm run build --workspace @peoplecore/web",
+    "db:generate": "npm run db:generate --workspace @peoplecore/api",
+    "db:migrate": "npm run db:migrate --workspace @peoplecore/api",
+    "db:seed": "npm run db:seed --workspace @peoplecore/api",
+    "test": "npm run test --workspace @peoplecore/api"
+  },
+  "devDependencies": {"concurrently": "^9.1.2"}
+}

@@ -1,0 +1,4 @@
+import {NextRequest} from "next/server";
+const methods=["GET","POST","PATCH","PUT","DELETE"] as const;
+async function proxy(request:NextRequest,context:{params:Promise<{path:string[]}>}){const {path}=await context.params;const base=(process.env.API_INTERNAL_URL||"http://localhost:4318").replace(/\/$/,"");const url=`${base}/api/v1/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`;const headers=new Headers(request.headers);headers.delete("host");headers.delete("connection");const body=["GET","HEAD"].includes(request.method)?undefined:await request.text();const upstream=await fetch(url,{method:request.method,headers,body,cache:"no-store"});const outHeaders=new Headers(upstream.headers);outHeaders.delete("transfer-encoding");return new Response(upstream.body,{status:upstream.status,headers:outHeaders});}
+export const GET=proxy;export const POST=proxy;export const PATCH=proxy;export const PUT=proxy;export const DELETE=proxy;

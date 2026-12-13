@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: peoplecore
+      POSTGRES_PASSWORD: peoplecore_local
+      POSTGRES_DB: peoplecore
+    ports: ["${POSTGRES_PORT:-55439}:5432"]
+    volumes: [peoplecore_pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U peoplecore -d peoplecore"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+  redis:
+    image: redis:7-alpine
+    ports: ["${REDIS_PORT:-56389}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  api:
+    build: ./apps/api
+    environment:
+      PORT: 4318
+      DATABASE_URL: postgresql://peoplecore:peoplecore_local@postgres:5432/peoplecore?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-local-only-change-me}
+      WEB_ORIGIN: http://localhost:4317
+      ANALYTICS_URL: http://analytics:8000
+    ports: ["4318:4318"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  analytics:
+    build: ./apps/analytics
+    ports: ["4319:8000"]
+  web:
+    build: ./apps/web
+    environment:
+      PORT: 4317
+      API_INTERNAL_URL: http://api:4318
+    ports: ["4317:4317"]
+    depends_on: [api]
+volumes:
+  peoplecore_pg:
