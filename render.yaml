@@ -1,20 +1,20 @@
 databases:
   - name: peoplecore-db
-    plan: basic-256mb
+    plan: free
     databaseName: peoplecore
     user: peoplecore
 
 services:
   - type: keyvalue
     name: peoplecore-redis
-    plan: starter
+    plan: free
     ipAllowList: []
 
   - type: web
     name: peoplecore-api
     runtime: docker
     rootDir: apps/api
-    plan: starter
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: DATABASE_URL
@@ -32,14 +32,14 @@ services:
     name: peoplecore-analytics
     runtime: docker
     rootDir: apps/analytics
-    plan: starter
+    plan: free
     healthCheckPath: /health
 
   - type: web
     name: peoplecore-web
     runtime: docker
     rootDir: apps/web
-    plan: starter
+    plan: free
     envVars:
       - key: API_INTERNAL_URL
         value: https://peoplecore-api.onrender.com
